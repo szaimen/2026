@@ -494,8 +494,8 @@
     }).catch(() => {});
   });
 
-  if (!introSeen && typeof intro.showModal === 'function') {
-    const snow = intro.querySelector('.snow');
+  // Falling snow behind the intro and the heart view.
+  function fillSnow(snow) {
     for (let i = 0; i < 45; i++) {
       const f = document.createElement('span');
       f.className = 'flake';
@@ -508,6 +508,11 @@
       f.style.setProperty('--drift', `${-30 + Math.random() * 60}px`);
       snow.appendChild(f);
     }
+  }
+  fillSnow(lightbox.querySelector('.snow'));
+
+  if (!introSeen && typeof intro.showModal === 'function') {
+    fillSnow(intro.querySelector('.snow'));
     intro.addEventListener('close', () => {
       try { localStorage.setItem(STORAGE_INTRO, '1'); } catch { /* ignore */ }
     });
