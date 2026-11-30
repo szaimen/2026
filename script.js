@@ -7,6 +7,24 @@
 
   const doorSrc = (n) => `images/doors/door-${n}.jpg`;
   const heartSrc = (n) => `images/hearts/heart-${n}.jpg`;
+  const audioSrc = (n) => `audio/day-${n}.m4a`;
+
+  // Music of the day. To add a day: put the file at audio/day-N.m4a and add a line here.
+  const MUSIC = {
+    1:  { title: "Adeste fideles (Herbei, o ihr Gläub'gen)", composer: 'John Francis Wade', instrument: 'Piano' },
+    2:  { title: 'Auld lang syne', composer: 'William Shield', instrument: 'Piano' },
+    3:  { title: 'Bajuschki Baju', composer: 'Michail Jurjewitsch Lermontow', instrument: 'Piano' },
+    4:  { title: 'Es ist ein Ros entsprungen', composer: 'Michael Praetorius', instrument: 'Piano' },
+    5:  { title: 'Es wird scho glei dumpa', composer: 'Anton Reidinger', instrument: 'Piano' },
+    6:  { title: 'God rest ye merry gentlemen', composer: 'Christopher Norton', instrument: 'Piano' },
+    7:  { title: 'Grünet Felder, grünet Wiesen', composer: 'Traditional (Austria)', instrument: 'Piano' },
+    8:  { title: 'Ich steh an deiner Krippen hier', composer: 'J.S. Bach', instrument: 'Harpsichord' },
+    9:  { title: 'Kommet, ihr Hirten', composer: 'Traditional (Bohemia)', instrument: 'Piano' },
+    10: { title: 'Lobt Gott, ihr Christen, allegleich', composer: 'J.G. Walther', instrument: 'Harpsichord' },
+    11: { title: 'O Jesulein süß', composer: 'J.S. Bach', instrument: 'Harpsichord' },
+    12: { title: 'Sonatine in G-Dur', composer: 'Ludwig van Beethoven', instrument: 'Harpsichord' },
+    13: { title: 'Vom Himmel hoch, da komm ich her', composer: 'F.W. Zachau', instrument: 'Harpsichord' },
+  };
 
   // ?reset clears everything this site stored in the browser (opened doors,
   // intro seen) and then removes the parameter from the URL again.
@@ -66,19 +84,21 @@
     const r = g * 0.7;             // corner radius
     const L = s, T = s, R = W - s, B = H - s;
 
-    // Gap for the title in the top edge
-    const title = frame.querySelector(':scope > .gf-title');
-    let d;
-    if (title && title.offsetWidth) {
+    // Gaps in the garland for a title (top edge) and a footer (bottom edge)
+    const gapFor = (el) => {
+      if (!el || !el.offsetWidth) return null;
       const pad = g * 0.2;
-      const gapL = Math.max(L + r, title.offsetLeft - pad);
-      const gapR = Math.min(R - r, title.offsetLeft + title.offsetWidth + pad);
-      d = `M${gapR} ${T} H${R - r} A${r} ${r} 0 0 1 ${R} ${T + r} V${B - r} A${r} ${r} 0 0 1 ${R - r} ${B} ` +
-          `H${L + r} A${r} ${r} 0 0 1 ${L} ${B - r} V${T + r} A${r} ${r} 0 0 1 ${L + r} ${T} H${gapL}`;
-    } else {
-      d = `M${L + r} ${T} H${R - r} A${r} ${r} 0 0 1 ${R} ${T + r} V${B - r} A${r} ${r} 0 0 1 ${R - r} ${B} ` +
-          `H${L + r} A${r} ${r} 0 0 1 ${L} ${B - r} V${T + r} A${r} ${r} 0 0 1 ${L + r} ${T} Z`;
-    }
+      return [Math.max(L + r, el.offsetLeft - pad), Math.min(R - r, el.offsetLeft + el.offsetWidth + pad)];
+    };
+    const top = gapFor(frame.querySelector(':scope > .gf-title'));
+    const bottom = gapFor(frame.querySelector(':scope > .gf-footer'));
+    const arc = (x, y) => `A${r} ${r} 0 0 1 ${x} ${y}`;
+
+    // Clockwise from the top (right of the title gap), jumping over the gaps
+    const start = top ? top[1] : L + r;
+    let d = `M${start} ${T} H${R - r} ${arc(R, T + r)} V${B - r} ${arc(R - r, B)}`;
+    if (bottom) d += ` H${bottom[1]} M${bottom[0]} ${B}`;
+    d += ` H${L + r} ${arc(L, B - r)} V${T + r} ${arc(L + r, T)} H${top ? top[0] : start}`;
 
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     svg.innerHTML = '';
@@ -250,6 +270,7 @@
       try { localStorage.setItem(STORAGE_OPENED, JSON.stringify([...opened])); } catch { /* ignore */ }
     }
 
+    startMusic(n); // inside the click, so the browser allows playback
     openLightbox(n);
   }
 
@@ -303,15 +324,44 @@
   function closeLightbox() {
     lightboxRequest++; // cancel a heart that is still loading
     hideSpinner();
+    stopMusic();
     if (typeof lightbox.close === 'function') lightbox.close();
     else lightbox.removeAttribute('open');
   }
 
   lightbox.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('close', stopMusic); // also covers Esc
   spinner.addEventListener('click', closeLightbox); // tap to cancel loading
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && lightbox.hasAttribute('open')) closeLightbox();
   });
+
+  // ---------- music ----------
+
+  const music = new Audio();
+  music.preload = 'auto';
+  const track = document.getElementById('track');
+  const trackTitle = document.getElementById('track-title');
+  const trackMeta = document.getElementById('track-meta');
+
+  function startMusic(n) {
+    stopMusic();
+    const piece = MUSIC[n];
+    track.hidden = !piece;
+    track.parentElement.classList.toggle('has-track', !!piece);
+    if (piece) {
+      trackTitle.textContent = piece.title;
+      trackMeta.textContent = [piece.composer, piece.instrument].filter(Boolean).join(' · ');
+      music.src = audioSrc(n);
+      music.play().catch(() => {}); // started inside the door click, so autoplay is allowed
+    }
+    redrawFns.get(track.parentElement)?.(); // the bottom garland gap follows the text
+  }
+
+  function stopMusic() {
+    music.pause();
+    if (music.src) music.currentTime = 0;
+  }
 
   // ---------- toast ----------
 

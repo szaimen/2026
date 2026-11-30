@@ -514,7 +514,7 @@ body {
 }
 
 .lightbox::backdrop {
-  background: radial-gradient(ellipse at 50% 35%, rgba(20, 60, 90, .6), rgba(3, 8, 18, .93) 70%);
+  background: radial-gradient(ellipse at 50% 40%, rgba(12, 32, 60, .9), rgba(3, 8, 18, .96) 70%);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 }
@@ -529,15 +529,74 @@ body {
   animation: card-in 600ms cubic-bezier(.2, .9, .2, 1.15);
 }
 
+
 .heart-body img {
   display: block;
   max-width: calc(100vw - 1.4 * var(--g) - 40px);
   max-height: calc(100vh - 1.4 * var(--g) - 40px);
   max-height: calc(100svh - 1.4 * var(--g) - 40px);
-  max-height: calc(var(--app-h, 100svh) - 1.4 * var(--g) - 40px);
+  max-height: calc(var(--app-h, 100svh) - 1.4 * var(--g) - 60px); /* room for the track line below */
   border-radius: calc(var(--g) * .42); /* follows the garland's corner curve */
   box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
 }
+
+/* Music of the day, in a gap of the bottom garland (like the date on top).
+   The piece's title is centered on the garland's line (0.42 × --g above the
+   bottom edge, see drawGarland in script.js); composer/instrument hang below
+   the line, so nothing covers the photo. left/right + auto margins keep
+   offsetLeft exact for the gap calculation. */
+.gframe > .gf-footer {
+  --tf: clamp(24px, calc(var(--g) * .46), 34px);  /* title font size */
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* centered on the line, then nudged down a bit so it stays clear of the photo */
+  top: calc(100% - var(--g) * .42 - var(--tf) * .575 + var(--g) * .1);
+  z-index: 3;
+  width: fit-content;
+  max-width: calc(100% - 3 * var(--g));
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.gframe > .gf-footer[hidden] { display: none; }
+
+.track-title,
+.track-meta {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.track-title {
+  padding: 0 .15em;            /* room for the script font's swashes */
+  font-family: "Great Vibes", "Snell Roundhand", cursive;
+  font-size: var(--tf);
+  line-height: 1.15;
+  background: linear-gradient(180deg, #fffbe0 0%, #f7d44c 55%, #d9a91a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
+}
+
+.track-meta {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(14px, calc(var(--g) * .22), 17px);
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: rgb(var(--green));
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+}
+
+/* The date above the photo: nudged up a bit so it stays clear of the photo
+   (transform keeps offsetLeft, so the garland gap is unaffected) */
+.heart-card > .gf-title { transform: translateY(calc(var(--g) * -.1)); }
 
 .heart-card > .lightbox-close {
   position: absolute;

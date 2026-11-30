@@ -30,6 +30,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  // Audio is streamed with range requests, which the cache can't store – let the browser handle it
+  if (request.headers.has('range') || request.destination === 'audio') return;
 
   event.respondWith(
     fetch(request)

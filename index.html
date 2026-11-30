@@ -26,7 +26,14 @@
   <dialog id="lightbox" class="lightbox" aria-label="Opened door">
     <figure class="heart-card gframe">
       <figcaption id="lightbox-caption" class="gf-title"></figcaption>
-      <div class="heart-body gf-content"><img id="lightbox-img" alt=""></div>
+      <div class="heart-body gf-content">
+        <img id="lightbox-img" alt="">
+      </div>
+      <!-- music of the day, shown in a gap of the bottom garland -->
+      <p id="track" class="track gf-footer" hidden>
+        <span id="track-title" class="track-title"></span>
+        <span id="track-meta" class="track-meta"></span>
+      </p>
       <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
     </figure>
   </dialog>

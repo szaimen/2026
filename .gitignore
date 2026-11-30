@@ -1,1 +1,4 @@
 .DS_Store
+
+# original, uncompressed source files (compressed copies live in images/ and audio/)
+assets/
