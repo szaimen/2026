@@ -9,7 +9,9 @@
   const heartSrc = (n) => `images/hearts/heart-${n}.jpg`;
   const audioSrc = (n) => `audio/day-${n}.m4a`;
 
-  // Music of the day. To add a day: put the file at audio/day-N.m4a and add a line here.
+  // Music of the day. To add a day: put the file at audio/day-N.m4a and add a line here,
+  // then bump the ?v= of script.js in index.html and sw.js (and CACHE in sw.js) so
+  // installed apps pick up the change.
   const MUSIC = {
     1:  { title: "Adeste fideles (Herbei, o ihr Gläub'gen)", composer: 'John Francis Wade', instrument: 'Piano' },
     2:  { title: 'Auld lang syne', composer: 'William Shield', instrument: 'Piano' },
@@ -24,6 +26,11 @@
     11: { title: 'O Jesulein süß', composer: 'J.S. Bach', instrument: 'Harpsichord' },
     12: { title: 'Sonatine in G-Dur', composer: 'Ludwig van Beethoven', instrument: 'Harpsichord' },
     13: { title: 'Vom Himmel hoch, da komm ich her', composer: 'F.W. Zachau', instrument: 'Harpsichord' },
+    14: { title: 'Bajuschki Baju (Wiegenlied der Mutter Gottes)', composer: 'Fritz Emonts', instrument: 'Piano' },
+    15: { title: 'Die Weihnachtsglocken, op. 36 Nr. 1', composer: 'Niels Wilhelm Gade', instrument: 'Piano' },
+    16: { title: "Guten Abend, gut' Nacht (Wiegenlied op. 49 Nr. 4)", composer: 'Johannes Brahms', instrument: 'Piano' },
+    17: { title: 'Nun komm, der Heiden Heiland', composer: 'Johann Heinrich Buttstett', instrument: 'Harpsichord' },
+    18: { title: 'O Jesulein süß', composer: 'Georg Friedrich Kauffmann', instrument: 'Harpsichord' },
   };
 
   // ?reset clears everything this site stored in the browser (opened doors,
