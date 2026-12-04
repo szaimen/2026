@@ -1,12 +1,12 @@
 // Service worker: makes the calendar installable and usable offline.
 // Network first, so updates always show up when online; the cache is only
 // a fallback when there is no connection.
-const CACHE = 'advent-2026-v3';
+const CACHE = 'advent-2026-v5';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=3',
-  'script.js?v=3',
+  'style.css?v=5',
+  'script.js?v=5',
   'manifest.webmanifest',
   'images/favicon.svg',
   'fonts/great-vibes-latin.woff2',
@@ -52,6 +52,9 @@ const YEAR = 2026;
 const TOTAL = 24;
 const STATE = 'advent-2026-state';
 const LAST_KEY = 'last-notified-day';
+// Diagnostics for ?debug: when the browser last woke the worker / a notification was shown
+const SYNC_LOG = 'last-periodic-sync';
+const SHOWN_LOG = 'last-notification-shown';
 
 // Door that opened today (1–24 in December), otherwise null
 function currentDoor(date = new Date()) {
@@ -68,6 +71,15 @@ async function setLastNotified(day) {
   await (await caches.open(STATE)).put(LAST_KEY, new Response(String(day)));
 }
 
+async function logNow(key) {
+  await (await caches.open(STATE)).put(key, new Response(new Date().toISOString()));
+}
+
+async function readLog(key) {
+  const res = await (await caches.open(STATE)).match(key);
+  return res ? res.text() : null;
+}
+
 async function notifyNewDoor(day = currentDoor()) {
   if (!day || Notification.permission !== 'granted') return;
   if (day <= await getLastNotified()) return; // already announced
@@ -81,10 +93,11 @@ async function notifyNewDoor(day = currentDoor()) {
     tag: 'advent-new-door',
     data: { url: self.registration.scope },
   });
+  await logNow(SHOWN_LOG);
 }
 
 self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'new-door') event.waitUntil(notifyNewDoor());
+  if (event.tag === 'new-door') event.waitUntil(logNow(SYNC_LOG).then(() => notifyNewDoor()));
 });
 
 self.addEventListener('message', (event) => {
@@ -92,6 +105,21 @@ self.addEventListener('message', (event) => {
   if (type === 'check') event.waitUntil(notifyNewDoor(day));
   if (type === 'seen' && day) {
     event.waitUntil(getLastNotified().then((last) => (day > last ? setLastNotified(day) : null)));
+  }
+  // ?debug page: report the stored state, or show a notification right away
+  if (type === 'status') {
+    event.waitUntil(Promise.all([getLastNotified(), readLog(SYNC_LOG), readLog(SHOWN_LOG)])
+      .then(([lastDay, lastSync, lastShown]) => event.source?.postMessage({
+        type: 'status', cache: CACHE, lastDay, lastSync, lastShown,
+      })));
+  }
+  if (type === 'test') {
+    event.waitUntil(self.registration.showNotification('Test notification ✨', {
+      body: 'Notifications from the Music Advent Calendar work.',
+      icon: 'images/icons/icon-192.png',
+      tag: 'advent-test',
+      data: { url: self.registration.scope },
+    }).then(() => logNow(SHOWN_LOG)));
   }
 });
 

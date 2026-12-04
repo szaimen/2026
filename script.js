@@ -451,6 +451,101 @@
     navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'check', day: goldDay }));
   }
 
+  // ---------- ?debug: reminder diagnostics ----------
+  // Open the app with ?debug (or tap the title 5 times) to see whether background wake-ups happen
+  // and to send a test notification.
+
+  async function showDebugPanel() {
+    const panel = document.createElement('section');
+    panel.className = 'debug-panel';
+    panel.innerHTML = '<h2>Reminder diagnostics</h2><dl></dl>' +
+      '<div class="debug-actions"><button type="button" data-act="test">Test notification</button>' +
+      '<button type="button" data-act="refresh">Refresh</button>' +
+      '<button type="button" data-act="close">Close</button></div>';
+    document.body.appendChild(panel);
+    const list = panel.querySelector('dl');
+    const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : 'never');
+
+    async function render() {
+      const rows = [
+        ['Installed app', isInstalled() ? 'yes' : 'no'],
+        ['Notifications', canNotify ? Notification.permission : 'not supported'],
+        ['Periodic sync supported', canRemindDaily ? 'yes' : 'no'],
+      ];
+      let status = {};
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        rows.push(['Service worker', reg?.active ? 'active' : 'not active']);
+        if (canRemindDaily) {
+          try {
+            const perm = await navigator.permissions.query({ name: 'periodic-background-sync' });
+            rows.push(['Background sync permission', perm.state]);
+          } catch { rows.push(['Background sync permission', 'unknown']); }
+        }
+        if (reg && 'periodicSync' in reg) {
+          const tags = await reg.periodicSync.getTags().catch(() => []);
+          rows.push(['Daily sync registered', tags.includes('new-door') ? 'yes' : 'no']);
+        }
+        if (reg?.active) {
+          status = await new Promise((resolve) => {
+            const onMsg = (e) => {
+              if (e.data?.type !== 'status') return;
+              navigator.serviceWorker.removeEventListener('message', onMsg);
+              resolve(e.data);
+            };
+            navigator.serviceWorker.addEventListener('message', onMsg);
+            reg.active.postMessage({ type: 'status' });
+            setTimeout(() => resolve({}), 2000);
+          });
+        }
+      }
+      rows.push(
+        ['Last background wake-up', fmt(status.lastSync)],
+        ['Last notification shown', fmt(status.lastShown)],
+        ['Last announced door', status.lastDay || 'none'],
+        ['Cache version', status.cache || '–'],
+      );
+      list.replaceChildren(...rows.flatMap(([k, v]) => {
+        const dt = document.createElement('dt');
+        const dd = document.createElement('dd');
+        dt.textContent = k;
+        dd.textContent = v;
+        return [dt, dd];
+      }));
+    }
+
+    panel.addEventListener('click', async (e) => {
+      const act = e.target.closest('button')?.dataset.act;
+      if (act === 'close') panel.remove();
+      if (act === 'refresh') render();
+      if (act === 'test') {
+        if (!canNotify) return showToast('This browser does not support notifications.');
+        if (await Notification.requestPermission() !== 'granted') {
+          return showToast('Notifications are blocked – allow them in the site settings.');
+        }
+        if (Notification.permission === 'granted') enableDailyReminder().catch(() => {});
+        (await navigator.serviceWorker.ready).active?.postMessage({ type: 'test' });
+        setTimeout(render, 1000);
+      }
+    });
+    render();
+  }
+
+  if (new URLSearchParams(location.search).has('debug')) {
+    window.addEventListener('load', () => showDebugPanel().catch(() => {}));
+  }
+
+  // The installed app has no address bar: tapping the title 5 times also opens it
+  let titleTaps = [];
+  document.querySelector('.page-title').addEventListener('click', () => {
+    const now = Date.now();
+    titleTaps = [...titleTaps.filter((t) => now - t < 3000), now];
+    if (titleTaps.length >= 5 && !document.querySelector('.debug-panel')) {
+      titleTaps = [];
+      showDebugPanel().catch(() => {});
+    }
+  });
+
   // ---------- intro (initial setup, until it was completed once) ----------
   // 1 credits → 2 "install as app" (skipped inside the installed app)
   //           → 3 "daily reminder?" → close
