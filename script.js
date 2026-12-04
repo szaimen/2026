@@ -7,7 +7,9 @@
 
   const doorSrc = (n) => `images/doors/door-${n}.jpg`;
   const heartSrc = (n) => `images/hearts/heart-${n}.jpg`;
-  const audioSrc = (n) => `audio/day-${n}.m4a`;
+  // Bump AUDIO_V when audio files change, so browsers don't play an old cached copy
+  const AUDIO_V = 4;
+  const audioSrc = (n) => `audio/day-${n}.m4a?v=${AUDIO_V}`;
 
   // Music of the day. To add a day: put the file at audio/day-N.m4a and add a line here,
   // then bump the ?v= of script.js in index.html and sw.js (and CACHE in sw.js) so
