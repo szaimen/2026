@@ -1,12 +1,12 @@
 // Service worker: makes the calendar installable and usable offline.
 // Network first, so updates always show up when online; the cache is only
 // a fallback when there is no connection.
-const CACHE = 'advent-2026-v5';
+const CACHE = 'advent-2026-v6';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=5',
-  'script.js?v=5',
+  'style.css?v=6',
+  'script.js?v=6',
   'manifest.webmanifest',
   'images/favicon.svg',
   'fonts/great-vibes-latin.woff2',
@@ -64,7 +64,11 @@ function currentDoor(date = new Date()) {
 
 async function getLastNotified() {
   const res = await (await caches.open(STATE)).match(LAST_KEY);
-  return res ? parseInt(await res.text(), 10) || 0 : 0;
+  const last = res ? parseInt(await res.text(), 10) || 0 : 0;
+  // A door in the future can't have been announced yet (e.g. stored while testing
+  // with ?day=): ignore it, so the reminders aren't blocked until then.
+  const today = currentDoor();
+  return today && last > today ? 0 : last;
 }
 
 async function setLastNotified(day) {
@@ -102,8 +106,8 @@ self.addEventListener('periodicsync', (event) => {
 
 self.addEventListener('message', (event) => {
   const { type, day } = event.data || {};
-  if (type === 'check') event.waitUntil(notifyNewDoor(day));
-  if (type === 'seen' && day) {
+  if (type === 'check' && day === currentDoor()) event.waitUntil(notifyNewDoor(day));
+  if (type === 'seen' && day && day <= (currentDoor() || 0)) {
     event.waitUntil(getLastNotified().then((last) => (day > last ? setLastNotified(day) : null)));
   }
   // ?debug page: report the stored state, or show a notification right away

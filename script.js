@@ -187,6 +187,7 @@
   }
 
   const today = getToday();
+  const simulated = new URLSearchParams(location.search).has('day');
   const inDecember = today.getFullYear() === YEAR && today.getMonth() === 11;
 
   // Number of doors that may be opened.
@@ -427,8 +428,9 @@
   // Returns true if the browser really allows daily background wake-ups
   async function enableDailyReminder() {
     const reg = await navigator.serviceWorker.ready;
-    // Remember today's door as already announced, so the first notification is the next one
-    reg.active?.postMessage({ type: 'seen', day: unlocked });
+    // Remember today's door as already announced, so the first notification is the next one.
+    // Not while simulating a day with ?day=, that would block the real reminders.
+    if (!simulated) reg.active?.postMessage({ type: 'seen', day: unlocked });
     if (!('periodicSync' in reg)) return false;
     try {
       const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
@@ -447,7 +449,7 @@
 
   // Fallback: after the midnight reload, if the page is in the background,
   // let the service worker announce the newly opened door.
-  if (canNotify && Notification.permission === 'granted' && document.hidden && goldDay) {
+  if (canNotify && Notification.permission === 'granted' && document.hidden && goldDay && !simulated) {
     navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'check', day: goldDay }));
   }
 
