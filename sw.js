@@ -1,12 +1,12 @@
 // Service worker: makes the calendar installable and usable offline.
 // Network first, so updates always show up when online; the cache is only
 // a fallback when there is no connection.
-const CACHE = 'advent-2026-v9';
+const CACHE = 'advent-2026-v10';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=9',
-  'script.js?v=9',
+  'style.css?v=10',
+  'script.js?v=10',
   'manifest.webmanifest',
   'images/favicon.svg',
   'fonts/great-vibes-latin.woff2',
@@ -88,6 +88,9 @@ async function notifyNewDoor(day = currentDoor()) {
   if (!day || Notification.permission !== 'granted') return;
   if (day <= await getLastNotified()) return; // already announced
   await setLastNotified(day);
+  // The app is open and visible (e.g. the overdue sync ran right as it was opened): no need to notify
+  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (windows.some((c) => c.visibilityState === 'visible')) return;
   await self.registration.showNotification(`Door ${day} is open! ✨`, {
     body: day === TOTAL
       ? 'The last heart of the Music Advent Calendar is waiting for you. Merry Christmas!'
