@@ -568,6 +568,8 @@
   installManual.hidden = installed;
   // Browsers without background wake-ups get an honest note about the limitation
   document.getElementById('notify-limited').hidden = canRemindDaily;
+  // Android puts the browser to sleep unless it is excluded from battery optimization
+  document.getElementById('notify-android').hidden = !/Android/i.test(navigator.userAgent);
 
   const showStep = (n) => {
     introSteps.forEach((step, i) => { step.hidden = i !== n - 1; });
