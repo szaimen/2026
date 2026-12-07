@@ -93,8 +93,8 @@ async function notifyNewDoor(day = currentDoor()) {
   if (windows.some((c) => c.visibilityState === 'visible')) return;
   await self.registration.showNotification(`Door ${day} is open! ✨`, {
     body: day === TOTAL
-      ? 'The last heart of the Music Advent Calendar is waiting for you. Merry Christmas!'
-      : 'A new heart is waiting behind today\'s door.',
+      ? 'The last door of the Music Advent Calendar is waiting for you. Merry Christmas!'
+      : 'A new door is waiting for you.',
     icon: 'images/icons/icon-192.png',
     badge: 'images/icons/icon-192.png',
     tag: 'advent-new-door',
