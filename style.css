@@ -462,6 +462,17 @@ body {
   color: #a9c8ff;
 }
 
+.install-manual .share-icon {
+  width: 1.1em;
+  height: 1.1em;
+  vertical-align: -0.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 /* ---------- Notification permission dialog ---------- */
 
 .intro .notify h2 {

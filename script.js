@@ -396,6 +396,35 @@
   const installManual = document.getElementById('install-manual');
   let installPrompt = null;
 
+  // iPhone/iPad have no install prompt, and every browser hides "Add to Home Screen"
+  // in a different place. iPadOS pretends to be a Mac, so check for touch as well.
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    const share = '<svg class="share-icon" viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+    const add = '“Add to Home Screen” (scroll down if needed) and tap “Add”';
+    let steps;
+    if (/CriOS/.test(ua)) {
+      steps = `In <strong>Chrome</strong>: tap the Share button ${share} at the right of the address bar
+        (or <strong>⋯</strong> → Share), then choose ${add}.`;
+    } else if (/EdgiOS/.test(ua)) {
+      steps = `In <strong>Edge</strong>: tap <strong>⋯</strong> → Share ${share}, then choose ${add}.`;
+    } else if (/FxiOS/.test(ua)) {
+      steps = `In <strong>Firefox</strong>: tap <strong>☰</strong> → Share ${share}, then choose ${add}.`;
+    } else if (/Safari/.test(ua) && !/(CriOS|EdgiOS|FxiOS|OPiOS|DuckDuckGo)/.test(ua)) {
+      steps = `In <strong>Safari</strong>: tap the Share button ${share} (on newer iPhones under
+        <strong>⋯</strong>), then choose ${add}. Keep “Open as Web App” switched on.`;
+    } else {
+      steps = `Open the browser’s Share menu ${share}, then choose ${add}.`;
+    }
+    installManual.innerHTML = steps;
+    // No iOS browser (Chrome and Edge included) can wake the app in the background
+    document.getElementById('install-text').textContent =
+      'Install the calendar as an app – then it can show you a reminder when a new door opens.';
+    document.getElementById('notify-limited').textContent =
+      'On iPhone and iPad, no browser can wake the calendar in the background, so a reminder only arrives while the app is open.';
+  }
+
   // Chrome / Edge / Brave offer a real install prompt
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
@@ -589,7 +618,10 @@
   // "Remind me": ask right inside the click, so the browser shows its prompt
   document.getElementById('notify-yes').addEventListener('click', () => {
     if (!canNotify) {
-      showToast('Sorry – this browser does not support notifications.');
+      // iOS only offers notifications inside the Home Screen app
+      showToast(isIOS && !installed
+        ? 'Add the calendar to your Home Screen first, then turn on reminders in the app.'
+        : 'Sorry – this browser does not support notifications.');
       return;
     }
     if (Notification.permission === 'denied') {
@@ -600,7 +632,9 @@
       if (result !== 'granted') return;
       enableDailyReminder().then((daily) => showToast(daily
         ? 'Lovely! You will get a reminder when a new door opens.'
-        : 'Notifications are on – install the app in Chrome or Edge for daily reminders.'))
+        : isIOS
+          ? 'Notifications are on – they arrive while the calendar is open.'
+          : 'Notifications are on – install the app in Chrome or Edge for daily reminders.'))
         .catch(() => {});
     }).catch(() => {});
   });
