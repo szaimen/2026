@@ -33,6 +33,9 @@
     16: { title: "Guten Abend, gut' Nacht (Wiegenlied op. 49 Nr. 4)", composer: 'Johannes Brahms', instrument: 'Piano' },
     17: { title: 'Nun komm, der Heiden Heiland', composer: 'Johann Heinrich Buttstett', instrument: 'Harpsichord' },
     18: { title: 'O Jesulein süß', composer: 'Georg Friedrich Kauffmann', instrument: 'Harpsichord' },
+    19: { title: 'White Christmas', composer: 'Irving Berlin', instrument: 'Piano' },
+    20: { title: 'Rudolph, the red-nosed reindeer', composer: 'Johnny Marks', instrument: 'Harpsichord' },
+    21: { title: 'Schneeflöckchen, Weißröckchen', composer: 'Hedwig Haberkern', instrument: 'Harpsichord' },
   };
 
   // ?reset clears everything this site stored in the browser (opened doors,
