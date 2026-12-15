@@ -606,8 +606,14 @@ body {
 }
 
 /* The date above the photo: nudged up a bit so it stays clear of the photo
-   (transform keeps offsetLeft, so the garland gap is unaffected) */
-.heart-card > .gf-title { transform: translateY(calc(var(--g) * -.1)); }
+   (transform keeps offsetLeft, so the garland gap is unaffected).
+   The large negative side margins keep the date from widening the card, so
+   the garland hugs the photo even when the photo is narrower than the date
+   (portrait photo in landscape); a wider date just overflows to both sides. */
+.heart-card > .gf-title {
+  margin-inline: -50vw;
+  transform: translateY(calc(var(--g) * -.1));
+}
 
 .heart-card > .lightbox-close {
   position: absolute;
