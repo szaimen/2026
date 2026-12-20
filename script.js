@@ -36,6 +36,9 @@
     19: { title: 'White Christmas', composer: 'Irving Berlin', instrument: 'Piano' },
     20: { title: 'Rudolph, the red-nosed reindeer', composer: 'Johnny Marks', instrument: 'Harpsichord' },
     21: { title: 'Schneeflöckchen, Weißröckchen', composer: 'Hedwig Haberkern', instrument: 'Harpsichord' },
+    22: { title: 'Es ist ein Ros entsprungen (Strophe, Fantasia von Julius Weismann, Strophe)', composer: 'Michael Praetorius', instrument: 'Piano' },
+    23: { title: 'Gelobet seist du, Jesu Christ (aus dem Weihnachtsoratorium)', composer: 'J.S. Bach', instrument: 'Harpsichord' },
+    24: { title: 'Stille Nacht, heilige Nacht', composer: 'Franz Xaver Gruber', instrument: 'Piano' },
   };
 
   // ?reset clears everything this site stored in the browser (opened doors,
