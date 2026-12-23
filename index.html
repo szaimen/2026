@@ -22,7 +22,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Advent 2026">
-  <link rel="stylesheet" href="style.css?v=16">
+  <link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
   <!-- .gframe elements get their plant garland from script.js -->
@@ -117,10 +117,34 @@
     </form>
   </dialog>
 
+  <!-- opens after the last song of door 24 -->
+  <dialog id="album" class="intro album" aria-labelledby="album-title">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="intro-card gframe">
+      <div class="intro-body gf-content">
+        <p class="album-present">Your Musical Christmas Gift<small>From the Music Advent Calendar 2026</small></p>
+        <img class="album-cover" src="images/hearts/heart-24.2.png" width="480" height="476" loading="lazy" alt="Album cover: Ginko Live 2026">
+        <h2 id="album-title">Ginko Live 2026</h2>
+        <p class="album-text">Listen to the whole album here:</p>
+        <nav class="album-links" aria-label="Listen to the album">
+          <a href="https://music.apple.com/de/album/ginko-live-2026/6844007067" target="_blank" rel="noopener">Apple Music</a>
+          <a href="https://music.amazon.de/albums/B0HVJL8S8B" target="_blank" rel="noopener">Amazon Music</a>
+          <a href="https://www.deezer.com/album/1166742312" target="_blank" rel="noopener">Deezer</a>
+          <a href="https://tidal.com/album/586695385" target="_blank" rel="noopener">TIDAL</a>
+          <a href="https://play.anghami.com/album/1106625967" target="_blank" rel="noopener">Anghami</a>
+          <a href="https://classical.music.apple.com/de/album/6844007067" target="_blank" rel="noopener">Apple Music Classical</a>
+        </nav>
+        <p class="album-later">Spotify will follow soon.</p>
+        <p class="album-buy">Really like it? <a href="https://www.amazon.de/dp/B0HWKT2CHG" target="_blank" rel="noopener">Buy the CD on Amazon</a></p>
+      </div>
+      <button type="button" class="lightbox-close" aria-label="Close">&times;</button>
+    </div>
+  </dialog>
+
   <div id="spinner" class="spinner" role="status" aria-label="Loading"><span></span></div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

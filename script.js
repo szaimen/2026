@@ -14,6 +14,8 @@
   // Music of the day. To add a day: put the file at audio/day-N.m4a and add a line here,
   // then bump the ?v= of script.js in index.html and sw.js (and CACHE in sw.js) so
   // installed apps pick up the change.
+  // Optional `next`: a second piece that follows directly, with its own audio file and photo.
+  // `album: true` opens the album dialog once that piece has ended.
   const MUSIC = {
     1:  { title: "Adeste fideles (Herbei, o ihr Gläub'gen)", composer: 'John Francis Wade', instrument: 'Piano' },
     2:  { title: 'Auld lang syne', composer: 'William Shield', instrument: 'Piano' },
@@ -38,7 +40,9 @@
     21: { title: 'Schneeflöckchen, Weißröckchen', composer: 'Hedwig Haberkern', instrument: 'Harpsichord' },
     22: { title: 'Es ist ein Ros entsprungen (Strophe, Fantasia von Julius Weismann, Strophe)', composer: 'Michael Praetorius', instrument: 'Piano' },
     23: { title: 'Gelobet seist du, Jesu Christ (aus dem Weihnachtsoratorium)', composer: 'J.S. Bach', instrument: 'Harpsichord' },
-    24: { title: 'Stille Nacht, heilige Nacht', composer: 'Franz Xaver Gruber', instrument: 'Piano' },
+    24: { title: 'Stille Nacht, heilige Nacht', composer: 'Franz Xaver Gruber', instrument: 'Piano',
+      next: { title: 'Ich bin von Kopf bis Fuß auf Liebe eingestellt', composer: 'Friedrich Holländer', instrument: 'Saxophone Quartet',
+        audio: '24.2', image: 'images/hearts/heart-24.2.png', alt: 'Album cover: Ginko Live 2026', album: true } },
   };
 
   // ?reset clears everything this site stored in the browser (opened doors,
@@ -360,24 +364,64 @@
   const trackTitle = document.getElementById('track-title');
   const trackMeta = document.getElementById('track-meta');
 
+  let playing = null; // the piece that is playing right now
+
   function startMusic(n) {
     stopMusic();
-    const piece = MUSIC[n];
+    playPiece(MUSIC[n], n);
+  }
+
+  function playPiece(piece, audio) {
+    playing = piece || null;
     track.hidden = !piece;
     track.parentElement.classList.toggle('has-track', !!piece);
+    track.classList.toggle('wrap', !!piece?.image); // the small cover leaves little width for the title
     if (piece) {
       trackTitle.textContent = piece.title;
       trackMeta.textContent = [piece.composer, piece.instrument].filter(Boolean).join(' · ');
-      music.src = audioSrc(n);
+      music.src = audioSrc(audio);
       music.play().catch(() => {}); // started inside the door click, so autoplay is allowed
+      if (piece.next) new Image().src = piece.next.image; // ready when the song switches
     }
     redrawFns.get(track.parentElement)?.(); // the bottom garland gap follows the text
   }
 
+  // Same audio element for the next piece: browsers only allow playback without
+  // a new click on an element that was already started by one.
+  music.addEventListener('ended', () => {
+    const piece = playing;
+    if (!piece) return; // stopped meanwhile
+    if (piece.next) {
+      playPiece(piece.next, piece.next.audio);
+      lightboxImg.src = piece.next.image;
+      lightboxImg.alt = piece.next.alt;
+    } else if (piece.album) {
+      closeLightbox();
+      openAlbum();
+    }
+  });
+
   function stopMusic() {
+    playing = null;
     music.pause();
     if (music.src) music.currentTime = 0;
   }
+
+  // ---------- album dialog (after the last song of door 24) ----------
+
+  const album = document.getElementById('album');
+
+  function openAlbum() {
+    if (typeof album.showModal === 'function') album.showModal();
+    else album.setAttribute('open', '');
+  }
+
+  // Close with the × or by clicking next to the card (Esc works by itself)
+  album.addEventListener('click', (e) => {
+    if (e.target !== album && !e.target.closest('.lightbox-close')) return;
+    if (typeof album.close === 'function') album.close();
+    else album.removeAttribute('open');
+  });
 
   // ---------- toast ----------
 
@@ -658,6 +702,7 @@
     }
   }
   fillSnow(lightbox.querySelector('.snow'));
+  fillSnow(album.querySelector('.snow'));
 
   if (!introSeen && typeof intro.showModal === 'function') {
     fillSnow(intro.querySelector('.snow'));
@@ -666,6 +711,9 @@
     });
     intro.showModal();
   }
+
+  // Shortcut: ?album in the URL opens the album dialog right away (on top of the intro).
+  if (params.has('album')) openAlbum();
 
   // ---------- init ----------
 

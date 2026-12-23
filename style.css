@@ -595,6 +595,14 @@ body {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .6));
 }
 
+/* The album cover is narrower than the heart photos: show the full title on two lines */
+@media (min-height: 500px) {
+  .track.wrap .track-title,
+  .track.wrap .track-meta { white-space: normal; text-wrap: balance; }
+  /* repeat the gold gradient per line (= line-height), so both lines look the same */
+  .track.wrap .track-title { background-size: 100% 1.15em; }
+}
+
 .track-meta {
   font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(14px, calc(var(--g) * .22), 17px);
@@ -615,7 +623,7 @@ body {
   transform: translateY(calc(var(--g) * -.1));
 }
 
-.heart-card > .lightbox-close {
+.gframe > .lightbox-close {
   position: absolute;
   top: calc(var(--g) * .1);
   right: calc(var(--g) * .1);
@@ -633,6 +641,92 @@ body {
 }
 
 .lightbox-close:hover { filter: brightness(1.08); }
+
+/* ---------- Album dialog (after the last song of door 24) ---------- */
+
+.album-present {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: rgb(var(--yellow));
+}
+
+.album-present small {
+  display: block;
+  font-size: 16px;
+  font-style: italic;
+  color: rgb(var(--green));
+}
+
+.album-cover {
+  display: block;
+  width: min(180px, 17vh);
+  height: auto;
+  margin: 0 auto 12px;
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .5);
+}
+
+.album h2 {
+  font-size: clamp(34px, 9vw, 44px);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.album-text {
+  margin: 8px 0 0;
+  font-size: 19px;
+  line-height: 1.35;
+  color: #fff8d6;
+}
+
+.album-links {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.album-links a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #fffbe0;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #ffe680, #f0c22e);
+  color: rgb(var(--navy));
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
+  box-shadow: 0 3px 12px rgba(var(--yellow), .3);
+}
+
+.album-links a:hover { filter: brightness(1.08); }
+
+.album a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.album-later {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 1.25;
+  color: #eaf2ff;
+  text-wrap: balance;
+}
+
+.album-buy {
+  margin: 12px 0 0;
+  font-size: 16px;
+  font-style: italic;
+  color: #a9c8ff;
+}
+
+.album-buy a { color: rgb(var(--green)); font-weight: 600; }
 
 /* ---------- Loading spinner (while a heart photo loads) ---------- */
 

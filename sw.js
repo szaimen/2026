@@ -1,12 +1,12 @@
 // Service worker: makes the calendar installable and usable offline.
 // Network first, so updates always show up when online; the cache is only
 // a fallback when there is no connection.
-const CACHE = 'advent-2026-v16';
+const CACHE = 'advent-2026-v17';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=16',
-  'script.js?v=16',
+  'style.css?v=17',
+  'script.js?v=17',
   'manifest.webmanifest',
   'images/favicon.svg',
   'fonts/great-vibes-latin.woff2',
