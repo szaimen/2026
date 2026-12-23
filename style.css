@@ -685,7 +685,7 @@ body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .album-links a {
@@ -725,6 +725,8 @@ body {
   font-style: italic;
   color: #a9c8ff;
 }
+
+.album-buy + .album-buy { margin-top: 6px; }
 
 .album-buy a { color: rgb(var(--green)); font-weight: 600; }
 
