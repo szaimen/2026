@@ -208,8 +208,8 @@
   else if (inDecember) unlocked = Math.min(today.getDate(), TOTAL);
   else unlocked = 0;
 
-  // The door that glows gold (only on Dec 1–24).
-  const goldDay = inDecember && today.getDate() <= TOTAL ? today.getDate() : null;
+  // The door that glows gold: the newest one. After Dec 24 the last door keeps glowing.
+  const goldDay = unlocked || null;
 
   // ---------- random order (new on every page load) ----------
 

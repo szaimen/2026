@@ -203,6 +203,13 @@ body {
 /* Revealed doors: softer ring so they stay recognisable */
 .door.open::after { opacity: .5; animation: none; }
 
+/* The last door holds the Christmas gift: it keeps its full glow even when opened */
+.door.today.open[data-day="24"]::after { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .door.today.open[data-day="24"]::after { animation: glow-gold 1.8s ease-in-out infinite; }
+}
+
 @keyframes glow-silver {
   0%, 100% { opacity: .65; }
   50%      { opacity: 1; }
